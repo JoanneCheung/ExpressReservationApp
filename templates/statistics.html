@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Statistics Dashboard - Lunchly{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+  <div class="col-12">
+    <h1>📊 Statistics Dashboard</h1>
+    <p class="lead">Overview of your restaurant's performance</p>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-md-3">
+    <div class="card text-center bg-primary text-white mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Total Customers</h5>
+        <h2 class="display-4">{{ stats.totalCustomers }}</h2>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="card text-center bg-success text-white mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Total Reservations</h5>
+        <h2 class="display-4">{{ stats.totalReservations }}</h2>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="card text-center bg-info text-white mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Avg Party Size</h5>
+        <h2 class="display-4">{{ stats.avgPartySize }}</h2>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="card text-center bg-warning text-dark mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Reservations/Customer</h5>
+        <h2 class="display-4">
+          {{ (stats.totalReservations / stats.totalCustomers)|round(2) if stats.totalCustomers > 0 else 0 }}
+        </h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">📅 Most Popular Reservation Times</h5>
+      </div>
+      <div class="card-body">
+        {% if stats.popularTimes.length > 0 %}
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>Time Slot</th>
+                <th>Number of Reservations</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for time in stats.popularTimes %}
+                <tr>
+                  <td>
+                    {% if time.hour < 12 %}
+                      {{ time.hour }}:00 AM
+                    {% elif time.hour == 12 %}
+                      12:00 PM
+                    {% else %}
+                      {{ time.hour - 12 }}:00 PM
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="badge bg-primary">{{ time.count }}</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="text-muted">No reservation data available.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">📈 Quick Actions</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-grid gap-2">
+          <a href="/best/" class="btn btn-outline-primary btn-lg">
+            🏆 View Best Customers
+          </a>
+          <a href="/search/advanced/" class="btn btn-outline-info btn-lg">
+            🔍 Advanced Search
+          </a>
+          <a href="/export/customers/" class="btn btn-outline-success btn-lg">
+            📥 Export Customers CSV
+          </a>
+          <a href="/export/reservations/" class="btn btn-outline-success btn-lg">
+            📥 Export Reservations CSV
+          </a>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">💡 Insights</h5>
+      </div>
+      <div class="card-body">
+        <ul class="list-unstyled">
+          <li class="mb-2">
+            ✓ You have an average of <strong>{{ (stats.totalReservations / stats.totalCustomers)|round(2) if stats.totalCustomers > 0 else 0 }}</strong> reservations per customer
+          </li>
+          <li class="mb-2">
+            ✓ Your average party size is <strong>{{ stats.avgPartySize }}</strong> guests
+          </li>
+          {% if stats.popularTimes.length > 0 %}
+          <li class="mb-2">
+            ✓ Most popular reservation time is 
+            <strong>
+              {% set topTime = stats.popularTimes[0] %}
+              {% if topTime.hour < 12 %}
+                {{ topTime.hour }}:00 AM
+              {% elif topTime.hour == 12 %}
+                12:00 PM
+              {% else %}
+                {{ topTime.hour - 12 }}:00 PM
+              {% endif %}
+            </strong>
+            with {{ stats.popularTimes[0].count }} reservations
+          </li>
+          {% endif %}
+          <li class="mb-2">
+            ✓ Total capacity served: <strong>{{ stats.totalReservations * stats.avgPartySize|round(0) }}</strong> guests (estimated)
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-4 mb-4">
+  <div class="col-12 text-center">
+    <a href="/" class="btn btn-secondary btn-lg">← Back to Customers</a>
+  </div>
+</div>
+{% endblock %}

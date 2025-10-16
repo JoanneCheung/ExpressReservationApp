@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Customers - Lunchly{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+  <div class="col-12">
+    <h1>Customer List</h1>
+    {% if searchTerm %}
+      <p class="text-muted">Search results for: <strong>{{ searchTerm }}</strong></p>
+    {% endif %}
+    <a href="/add/" class="btn btn-primary mb-3">Add New Customer</a>
+    {% if searchTerm %}
+      <a href="/" class="btn btn-secondary mb-3">Clear Search</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    {% if customers.length > 0 %}
+      <ul class="list-group">
+        {% for customer in customers %}
+          <li class="list-group-item">
+            <a href="/{{ customer.id }}/">
+              {{ customer.fullName }}
+            </a>
+            {% if customer.notes %}
+              <span class="badge bg-secondary">Has notes</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="alert alert-info">
+        No customers found{% if searchTerm %} matching "{{ searchTerm }}"{% endif %}.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
